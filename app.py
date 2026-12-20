@@ -3754,10 +3754,10 @@ def voucher_print():
         def resolve_settings_for_campus(cid):
             s = dict(base_settings)
             if cid:
-                for k in list(base_settings.keys()):
-                    ck = f"{k}_{cid}"
-                    if ck in base_settings:
-                        s[k] = base_settings[ck]
+                suffix = f"_{cid}"
+                for k, v in base_settings.items():
+                    if k.endswith(suffix):
+                        s[k[:-len(suffix)]] = v
             return s
             
         campus_ids = list(set(s['campus_id'] for s in students if s['campus_id']))
