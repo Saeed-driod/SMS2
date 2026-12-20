@@ -48,15 +48,15 @@
                     <!-- New Year Annual Charges Increment -->
                     <div class="col-12 mt-4">
                         <h5 class="mb-3 text-secondary text-uppercase small border-bottom border-light-subtle pb-2">
-                            <i class="fa-solid fa-file-invoice-dollar text-warning me-2"></i>Annual Charges Setting (Voucher Auto-Add)
+                            <i class="fa-solid fa-file-invoice-dollar text-warning me-2"></i>Annual Charges Setting (New Year Voucher Auto-Add)
                         </h5>
-                        <p class="text-secondary small mb-3">Set the new year annual charges increment to automatically add to each student's existing unpaid annual charges on monthly vouchers. Until the student pays it, the combined total will continue appearing in the single <strong>Annual Charges</strong> cell on every voucher.</p>
-                        <label for="new_annual_charges_increment" class="form-label">New Year Annual Charges Increment (Rs.)</label>
+                        <p class="text-secondary small mb-3">Set the <strong>fixed New Year Annual Charges</strong> for this campus (e.g. <strong>2900</strong> for Main Campus, <strong>2400</strong> for other campuses). On vouchers, it automatically adds <strong>Previous Year Unpaid AC + New Year AC</strong> into a single <strong>Annual Charges</strong> cell until paid.</p>
+                        <label for="new_annual_charges_increment" class="form-label">New Year Annual Charges Amount (Rs.)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-transparent border-end-0 border-light-subtle text-secondary" style="border: 1px solid var(--glass-border);">Rs.</span>
                             <input type="number" step="any" min="0" class="form-control border-start-0" id="new_annual_charges_increment" name="new_annual_charges_increment" value="{{ settings.get('new_annual_charges_increment', '0') }}">
                         </div>
-                        <div class="form-text text-secondary small">Example: Set to <code>0</code> for no extra charge, or <code>200</code> / <code>2000</code> to add on top of each student's existing unpaid annual charges without modifying database records.</div>
+                        <div class="form-text text-secondary small">Set to <code>0</code> to disable new year AC. Select each campus from the top dropdown to set different amounts per campus (e.g. 2900 for Main Campus, 2400 for 28/44 Campus).</div>
                     </div>
                     
                     <div class="col-12 mt-4">

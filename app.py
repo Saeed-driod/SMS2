@@ -3675,18 +3675,28 @@ def voucher_print():
     active_campus_id = get_active_campus_id()
     conn = get_db_connection()
 
-    def get_unpaid_annual_charges(student, yr, extra_increment=0.0):
-        """Return combined unpaid annual charges (previous + new year increment) for the given student and year."""
+    def get_unpaid_annual_charges(student, yr, new_year_ac=0.0):
+        """Return combined unpaid annual charges: previous year unpaid + new year AC (minus payments)."""
         annual_charges = float(student['annual_charges'] or 0.0) if 'annual_charges' in student.keys() else 0.0
-        total_due = annual_charges + float(extra_increment or 0.0)
-        if total_due <= 0:
-            return 0.0
-        paid_rec = conn.execute(
+        paid_curr_rec = conn.execute(
             "SELECT SUM(paid_amount) FROM annual_charges_payments WHERE student_id = ? AND year = ? AND (notes IS NULL OR (LOWER(notes) NOT LIKE ? AND LOWER(notes) NOT LIKE ?))",
             (student['id'], yr, '%summer pack%', '%sp%')
         ).fetchone()
-        paid_annual = float(paid_rec[0] or 0.0) if paid_rec and paid_rec[0] is not None else 0.0
-        return max(0.0, total_due - paid_annual)
+        paid_curr = float(paid_curr_rec[0] or 0.0) if paid_curr_rec and paid_curr_rec[0] is not None else 0.0
+
+        new_year_ac = float(new_year_ac or 0.0)
+        if new_year_ac > 0:
+            paid_prev_rec = conn.execute(
+                "SELECT SUM(paid_amount) FROM annual_charges_payments WHERE student_id = ? AND year = ? AND (notes IS NULL OR (LOWER(notes) NOT LIKE ? AND LOWER(notes) NOT LIKE ?))",
+                (student['id'], yr - 1, '%summer pack%', '%sp%')
+            ).fetchone()
+            paid_prev = float(paid_prev_rec[0] or 0.0) if paid_prev_rec and paid_prev_rec[0] is not None else 0.0
+            unpaid_prev = max(0.0, annual_charges - paid_prev)
+            unpaid_curr = max(0.0, new_year_ac - paid_curr)
+            return unpaid_prev + unpaid_curr
+        if annual_charges <= 0:
+            return 0.0
+        return max(0.0, annual_charges - paid_curr)
 
     if generate_class:
         # Fetch all students belonging to the selected class (and campus if filtered)
@@ -3719,19 +3729,23 @@ def voucher_print():
             for f in all_fees:
                 fees_map[f['student_id']].append(f)
 
-        # 2. Batch fetch all annual charges payments for these students in ONE query
+        # 2. Batch fetch all annual charges payments for these students (current & previous year)
         ac_map = {sid: 0.0 for sid in student_ids}
+        ac_prev_map = {sid: 0.0 for sid in student_ids}
         if student_ids:
             placeholders = ','.join(['?'] * len(student_ids))
             all_ac = conn.execute(
-                f"""SELECT student_id, SUM(paid_amount) 
+                f"""SELECT student_id, year, SUM(paid_amount) 
                     FROM annual_charges_payments 
-                    WHERE student_id IN ({placeholders}) AND year = ? AND (notes IS NULL OR (LOWER(notes) NOT LIKE ? AND LOWER(notes) NOT LIKE ?))
-                    GROUP BY student_id""",
-                student_ids + [year, '%summer pack%', '%sp%']
+                    WHERE student_id IN ({placeholders}) AND year IN (?, ?) AND (notes IS NULL OR (LOWER(notes) NOT LIKE ? AND LOWER(notes) NOT LIKE ?))
+                    GROUP BY student_id, year""",
+                student_ids + [year, year - 1, '%summer pack%', '%sp%']
             ).fetchall()
             for r in all_ac:
-                ac_map[r[0]] = float(r[1] or 0.0)
+                if r[1] == year:
+                    ac_map[r[0]] = float(r[2] or 0.0)
+                elif r[1] == year - 1:
+                    ac_prev_map[r[0]] = float(r[2] or 0.0)
 
         # 3. Cache campus settings in memory
         all_settings_rows = conn.execute("SELECT key, value FROM settings").fetchall()
@@ -3766,12 +3780,19 @@ def voucher_print():
             # Pass pre-fetched fees to avoid any db calls
             fee_details = get_student_fee_details(student, month, year, payments=fees_map.get(sid, []))
             
-            # Calculate combined unpaid annual charges (previous unpaid + new year increment setting)
+            # Calculate combined unpaid annual charges (previous year unpaid + campus new year AC)
             annual_charges = float(student['annual_charges'] or 0.0) if 'annual_charges' in student.keys() else 0.0
-            new_ac_increment = float(settings.get('new_annual_charges_increment', 0) or 0.0)
-            total_annual_due = annual_charges + new_ac_increment
-            paid_annual = ac_map.get(sid, 0.0)
-            unpaid_annual = max(0.0, total_annual_due - paid_annual) if (total_annual_due > 0 and include_ac) else 0.0
+            new_ac_amount = float(settings.get('new_annual_charges_increment', 0) or 0.0)
+            paid_curr = ac_map.get(sid, 0.0)
+            if not include_ac:
+                unpaid_annual = 0.0
+            elif new_ac_amount > 0:
+                paid_prev = ac_prev_map.get(sid, 0.0)
+                unpaid_prev = max(0.0, annual_charges - paid_prev)
+                unpaid_curr = max(0.0, new_ac_amount - paid_curr)
+                unpaid_annual = unpaid_prev + unpaid_curr
+            else:
+                unpaid_annual = max(0.0, annual_charges - paid_curr) if annual_charges > 0 else 0.0
             
             # Auto-include unpaid annual charges (if no manual other_dues set)
             if other_dues > 0:
