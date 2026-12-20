@@ -44,19 +44,19 @@
                         </div>
                         <div class="form-text text-secondary small">Surcharge amount added to total payable amount if paid after the due date.</div>
                     </div>
-                    
-                    <!-- AI Copilot Integration -->
+
+                    <!-- New Year Annual Charges Increment -->
                     <div class="col-12 mt-4">
                         <h5 class="mb-3 text-secondary text-uppercase small border-bottom border-light-subtle pb-2">
-                            <i class="fa-solid fa-wand-magic-sparkles text-info me-2"></i>AI Copilot & Google Gemini Configuration
+                            <i class="fa-solid fa-file-invoice-dollar text-warning me-2"></i>Annual Charges Setting (Voucher Auto-Add)
                         </h5>
-                        <p class="text-secondary small mb-3">Enable Google Gemini LLM for freeform conversational voice & chat commands. If left blank, the Copilot runs seamlessly on the built-in Smart Rule Engine.</p>
-                        <label for="gemini_api_key" class="form-label">Google Gemini API Key</label>
+                        <p class="text-secondary small mb-3">Set the new year annual charges increment to automatically add to each student's existing unpaid annual charges on monthly vouchers. Until the student pays it, the combined total will continue appearing in the single <strong>Annual Charges</strong> cell on every voucher.</p>
+                        <label for="new_annual_charges_increment" class="form-label">New Year Annual Charges Increment (Rs.)</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-transparent border-end-0 border-light-subtle text-secondary" style="border: 1px solid var(--glass-border);"><i class="fa-solid fa-key"></i></span>
-                            <input type="password" class="form-control border-start-0" id="gemini_api_key" name="gemini_api_key" value="{{ settings.get('gemini_api_key', '') }}" placeholder="AIzaSy...">
+                            <span class="input-group-text bg-transparent border-end-0 border-light-subtle text-secondary" style="border: 1px solid var(--glass-border);">Rs.</span>
+                            <input type="number" step="any" min="0" class="form-control border-start-0" id="new_annual_charges_increment" name="new_annual_charges_increment" value="{{ settings.get('new_annual_charges_increment', '0') }}">
                         </div>
-                        <div class="form-text text-secondary small">Get a free API key at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-info">Google AI Studio</a>.</div>
+                        <div class="form-text text-secondary small">Example: Set to <code>0</code> for no extra charge, or <code>200</code> / <code>2000</code> to add on top of each student's existing unpaid annual charges without modifying database records.</div>
                     </div>
                     
                     <div class="col-12 mt-4">

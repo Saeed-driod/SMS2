@@ -44,14 +44,6 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="javascript:void(0)" id="sidebarAiCopilotTrigger" class="nav-link ai-nav-link d-flex justify-content-between align-items-center" title="Open AI Copilot (Ctrl + K)">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="fa-solid fa-wand-magic-sparkles text-info"></i><span>AI Copilot</span>
-                            </div>
-                            <span class="badge rounded-pill text-white" style="font-size: 0.62rem; background: linear-gradient(135deg, #2563eb, #8b5cf6); padding: 2px 7px;">Gemini</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
                         <a href="{{ url_for('students_view') }}" class="nav-link {% if request.path == '/students' or request.path.startswith('/students/edit') or request.path.startswith('/students/add') %}active{% endif %}">
                             <i class="fa-solid fa-user-graduate"></i><span>Students Registry</span>
                         </a>
@@ -254,9 +246,6 @@
             <span>Menu</span>
         </button>
     </nav>
-
-    <!-- AI Copilot Assistant Widget -->
-    {% include 'ai_copilot_widget.html' %}
     {% else %}
     <!-- Login / Non-authenticated Layout -->
     <main class="container py-4">
